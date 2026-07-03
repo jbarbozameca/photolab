@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512">
+  <!-- Ruido de croma (manchas de color) para ISO muy alto. -->
+  <filter id="c"><feTurbulence type="fractalNoise" baseFrequency="0.35" numOctaves="2" seed="7" stitchTiles="stitch"/></filter>
+  <rect width="512" height="512" filter="url(#c)" opacity="0.5"/>
+</svg>
