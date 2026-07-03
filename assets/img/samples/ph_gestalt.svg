@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#14252a"/><stop offset="1" stop-color="#1a3038"/>
+  </linearGradient></defs>
+  <rect width="1200" height="800" fill="url(#g)"/>
+  <rect x="10" y="10" width="1180" height="780" fill="none" stroke="#23424b" stroke-width="3" stroke-dasharray="16 10"/>
+  <circle cx="600.0" cy="340.0" r="46" fill="none" stroke="#1e8a8a" stroke-width="6"/>
+  <circle cx="600.0" cy="340.0" r="14" fill="#e8853c"/>
+  <text x="600.0" y="450.0" text-anchor="middle" fill="#9db4b8" font-family="Georgia, serif" font-size="34">Principios Gestalt</text>
+  <text x="600.0" y="496.0" text-anchor="middle" fill="#e8853c" font-family="sans-serif" font-size="24">Coloca aqui tu foto — Place your photo here</text>
+  <text x="600.0" y="766" text-anchor="middle" fill="#5a6f72" font-family="sans-serif" font-size="20">assets/img/samples/gestalt.jpg · © Joshuan J. Barboza</text>
+</svg>
