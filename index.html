@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhotoLab — Laboratorio interactivo de fotografía</title>
+  <meta name="description" content="Laboratorio interactivo de fotografía: exposición, composición, teoría del color y simulador de cámaras. Por Joshuan J. Barboza.">
+  <meta name="author" content="Joshuan J. Barboza">
+  <meta property="og:title" content="PhotoLab — Laboratorio interactivo de fotografía">
+  <meta property="og:description" content="Aprende exposición, composición y color con simulaciones en tiempo real basadas en fórmulas fotográficas reales.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <!-- Tipografías vía Google Fonts CDN (licencia SIL OFL, ver README) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/themes.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+<!-- ===================== HEADER ===================== -->
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#exposicion">
+      <span class="brand-name">Photo<span class="accent">Lab</span></span>
+      <span class="brand-tag" data-i18n="ui.tagline">Laboratorio de fotografía</span>
+    </a>
+    <nav class="main-nav" aria-label="Secciones">
+      <button data-section="exposicion" data-i18n="nav.exposicion">Exposición</button>
+      <button data-section="composicion" data-i18n="nav.composicion">Composición</button>
+      <button data-section="color" data-i18n="nav.color">Color</button>
+      <button data-section="camaras" data-i18n="nav.camaras">Cámaras</button>
+      <button data-section="extras" data-i18n="nav.extras">Extras</button>
+      <button data-section="retos" data-i18n="nav.retos">Retos</button>
+      <button data-section="glosario" data-i18n="nav.glosario">Glosario</button>
+    </nav>
+    <div class="header-actions">
+      <button id="lang-toggle" class="icon-btn" aria-label="Switch language">EN</button>
+      <button id="theme-toggle" class="icon-btn" aria-label="Cambiar tema claro/oscuro">☀</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===================== SECCIÓN 1: EXPOSICIÓN ===================== -->
+  <section id="sec-exposicion" class="view" aria-labelledby="h-expo">
+    <h1 id="h-expo" data-i18n="expo.title">El triángulo de exposición</h1>
+    <p class="muted" data-i18n="expo.intro">Mueve los tres controles y observa el efecto en la imagen y el histograma.</p>
+
+    <div class="grid-2">
+      <div>
+        <canvas id="canvas-expo" class="preview" aria-label="Vista previa de la escena con los ajustes actuales"></canvas>
+        <canvas id="canvas-histo" class="histo" aria-label="Histograma RGB y de luminancia en vivo"></canvas>
+        <div class="context-tip" id="expo-context" aria-live="polite"></div>
+      </div>
+      <div class="panel">
+        <div class="ev-display ev-ok" id="ev-indicator" aria-live="polite">±0.0 EV</div>
+        <span class="warn warn-hi" id="warn-hi" data-i18n="expo.clipHi">⚠ Altas luces recortadas</span>
+        <span class="warn warn-lo" id="warn-lo" data-i18n="expo.clipLo">⚠ Sombras empastadas</span>
+
+        <div class="control-row">
+          <label for="ctl-aperture"><span data-i18n="ui.aperture">Apertura</span><span class="value" id="lbl-aperture">f/8</span></label>
+          <input type="range" id="ctl-aperture" data-i18n-aria="ui.aperture">
+          <label style="font-weight:400;font-size:.78rem">
+            <input type="checkbox" id="ctl-thirds"> <span data-i18n="expo.thirdsToggle">Escala en 1/3 de paso</span>
+          </label>
+        </div>
+        <div class="control-row">
+          <label for="ctl-shutter"><span data-i18n="ui.shutter">Obturación</span><span class="value" id="lbl-shutter">1/250</span></label>
+          <input type="range" id="ctl-shutter" data-i18n-aria="ui.shutter">
+        </div>
+        <div class="control-row">
+          <label for="ctl-iso"><span>ISO</span><span class="value" id="lbl-iso">ISO 100</span></label>
+          <input type="range" id="ctl-iso" aria-label="ISO">
+        </div>
+        <div class="control-row">
+          <label for="ctl-kelvin"><span data-i18n="ui.whiteBalance">Balance de blancos</span><span class="value" id="lbl-kelvin">5500 K</span></label>
+          <input type="range" id="ctl-kelvin" min="2000" max="10000" step="100" value="5500" data-i18n-aria="ui.whiteBalance">
+          <div class="btn-group" id="wb-presets" style="margin-top:.4rem">
+            <button class="btn secondary" data-k="3200" data-i18n="wb.tungsten">Tungsteno</button>
+            <button class="btn secondary" data-k="4200" data-i18n="wb.fluorescent">Fluorescente</button>
+            <button class="btn secondary" data-k="5500" data-i18n="wb.daylight">Luz día</button>
+            <button class="btn secondary" data-k="6500" data-i18n="wb.cloudy">Nublado</button>
+            <button class="btn secondary" data-k="7500" data-i18n="wb.shade">Sombra</button>
+            <button class="btn secondary" data-k="awb">AWB</button>
+          </div>
+        </div>
+        <div class="control-row">
+          <label for="ctl-focal"><span data-i18n="ui.focal">Focal (DoF)</span><span class="value" id="lbl-focal">50 mm</span></label>
+          <input type="range" id="ctl-focal" min="24" max="135" step="1" value="50" data-i18n-aria="ui.focal">
+        </div>
+        <div class="control-row">
+          <label for="ctl-sep"><span data-i18n="ui.separation">Separación sujeto-fondo</span><span class="value" id="lbl-sep">5</span></label>
+          <input type="range" id="ctl-sep" min="1" max="10" step="1" value="5" data-i18n-aria="ui.separation">
+        </div>
+        <div class="control-row">
+          <label for="ctl-motion" data-i18n="ui.subject">Sujeto</label>
+          <select id="ctl-motion" data-i18n-aria="ui.subject">
+            <option value="estatico" data-i18n="motion.static">Estático</option>
+            <option value="caminando" data-i18n="motion.walking">Caminando</option>
+            <option value="corriendo" data-i18n="motion.running">Corriendo</option>
+            <option value="deporte" data-i18n="motion.sports">Deporte veloz</option>
+          </select>
+          <div class="context-tip" data-i18n="expo.motionHint">1/500 congela · 1/30 revela movimiento</div>
+        </div>
+        <button class="btn orange" id="btn-equiv" data-i18n="expo.equivBtn">Exposiciones equivalentes</button>
+        <div id="equiv-panel" hidden></div>
+      </div>
+    </div>
+
+    <article class="article" id="art-exposicion" data-i18n-article="articles.exposure"></article>
+  </section>
+
+  <!-- ===================== SECCIÓN 2: COMPOSICIÓN ===================== -->
+  <section id="sec-composicion" class="view" aria-labelledby="h-comp">
+    <h1 id="h-comp" data-i18n="comp.title">Composición</h1>
+    <p class="muted" data-i18n="comp.intro">Elige una regla para ver su definición, un ejemplo y su overlay interactivo.</p>
+
+    <div class="rule-list" id="comp-rule-list" role="tablist"></div>
+
+    <div class="grid-2">
+      <div>
+        <div class="comp-stage" id="comp-stage">
+          <svg class="comp-overlay" id="comp-overlay" aria-hidden="true"></svg>
+        </div>
+        <label style="display:block;margin-top:.5rem">
+          <input type="checkbox" id="comp-toggle-overlay" checked>
+          <span data-i18n="comp.toggleOverlay">Mostrar overlay de guías</span>
+        </label>
+      </div>
+      <div class="panel" id="comp-info" aria-live="polite"></div>
+    </div>
+
+    <article class="article" id="art-composicion" data-i18n-article="articles.composition"></article>
+  </section>
+
+  <!-- ===================== SECCIÓN 3: COLOR ===================== -->
+  <section id="sec-color" class="view" aria-labelledby="h-color">
+    <h1 id="h-color" data-i18n="color.title">Teoría del color</h1>
+    <p class="muted" data-i18n="color.intro">Explora el círculo cromático, las armonías y la temperatura de color aplicadas a una imagen.</p>
+
+    <div class="panel">
+      <div class="wheel-wrap">
+        <div>
+          <canvas id="wheel-canvas" width="300" height="300" aria-label="Círculo cromático interactivo: haz clic para elegir un color base" tabindex="0"></canvas>
+          <div class="btn-group" id="wheel-mode" style="margin-top:.5rem">
+            <button class="btn secondary active" data-m="rgb" data-i18n="color.modeRGB">RGB (luz)</button>
+            <button class="btn secondary" data-m="ryb" data-i18n="color.modeRYB">RYB (pigmento)</button>
+          </div>
+        </div>
+        <div style="flex:1;min-width:260px">
+          <div class="btn-group" id="harmony-buttons">
+            <button class="btn secondary active" data-h="complementary" data-i18n="color.hComplementary">Complementaria</button>
+            <button class="btn secondary" data-h="analogous" data-i18n="color.hAnalogous">Análoga</button>
+            <button class="btn secondary" data-h="triadic" data-i18n="color.hTriadic">Triádica</button>
+            <button class="btn secondary" data-h="tetradic" data-i18n="color.hTetradic">Tetrádica</button>
+            <button class="btn secondary" data-h="split" data-i18n="color.hSplit">Compl. dividida</button>
+            <button class="btn secondary" data-h="monochrome" data-i18n="color.hMono">Monocromática</button>
+          </div>
+          <div class="swatches" id="harmony-swatches"></div>
+          <canvas id="color-sample-canvas" class="preview mt-1" aria-label="Imagen de muestra con el tinte de la armonía elegida"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 data-i18n="color.hslTitle">HSL: matiz, saturación y luminancia</h3>
+      <div class="grid-3">
+        <div class="control-row">
+          <label for="ctl-hue"><span data-i18n="color.hue">Matiz</span><span class="value" id="lbl-hue">0°</span></label>
+          <input type="range" id="ctl-hue" min="-180" max="180" value="0">
+        </div>
+        <div class="control-row">
+          <label for="ctl-sat"><span data-i18n="color.sat">Saturación</span><span class="value" id="lbl-sat">100%</span></label>
+          <input type="range" id="ctl-sat" min="0" max="200" value="100">
+        </div>
+        <div class="control-row">
+          <label for="ctl-lum"><span data-i18n="color.lum">Luminancia</span><span class="value" id="lbl-lum">100%</span></label>
+          <input type="range" id="ctl-lum" min="40" max="160" value="100">
+        </div>
+      </div>
+      <div class="control-row">
+        <label for="ctl-kelvin2"><span data-i18n="color.kelvin">Temperatura de color</span><span class="value" id="lbl-kelvin2">5500 K</span></label>
+        <input type="range" id="ctl-kelvin2" min="2000" max="10000" step="100" value="5500">
+        <div class="context-tip" data-i18n="color.kelvinTip">Menos de 3200 K: cálido/ámbar · ~5500 K: neutro · más de 6500 K: frío/azul. (Ver módulo WB de Exposición.)</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 data-i18n="color.toTitle">Teal &amp; Orange: por qué funciona</h3>
+      <p class="muted" data-i18n="color.toDesc">Piel (naranja) contra agua y sombras (teal): complementarios exactos. Desliza para comparar antes/después.</p>
+      <div class="ba-wrap">
+        <canvas id="to-canvas" aria-label="Antes y después del preset Teal and Orange"></canvas>
+        <input type="range" id="to-mix" class="ba-slider" min="0" max="100" value="100" aria-label="Intensidad del preset">
+      </div>
+    </div>
+
+    <article class="article" id="art-color" data-i18n-article="articles.color"></article>
+  </section>
+
+  <!-- ===================== SECCIÓN 4: CÁMARAS ===================== -->
+  <section id="sec-camaras" class="view" aria-labelledby="h-cam">
+    <h1 id="h-cam" data-i18n="cam.title">Simulador de cámaras</h1>
+    <p class="muted" data-i18n="cam.intro">Controles esquemáticos originales inspirados en la ergonomía de cada marca. Todos operan el mismo motor de imagen.</p>
+
+    <div class="brand-tabs" id="brand-tabs"></div>
+    <p class="ergo-note" id="cam-ergo"></p>
+
+    <div class="grid-2">
+      <div>
+        <div class="camera-body-wrap">
+          <div id="camera-body"></div>
+          <div class="cam-controls" id="cam-controls"></div>
+          <div class="control-row" id="mf-scale-row" hidden style="margin-top:.8rem">
+            <label for="ctl-mf"><span data-i18n="cam.mfScale">Escala de enfoque manual</span><span class="value" id="lbl-mf">3.0 m</span></label>
+            <input type="range" id="ctl-mf" min="0.5" max="10" step="0.1" value="3">
+          </div>
+          <div class="cam-tooltip" id="camera-tooltip" aria-live="polite"></div>
+        </div>
+        <p class="muted" id="cam-brand-note"></p>
+      </div>
+      <div>
+        <div class="ev-display ev-ok" id="cam-ev">±0.0 EV</div>
+        <canvas id="camera-canvas" class="preview" aria-label="Vista previa con los ajustes de la cámara"></canvas>
+        <canvas id="camera-histo" class="histo" aria-label="Histograma en vivo"></canvas>
+      </div>
+    </div>
+
+    <article class="article" id="art-camaras" data-i18n-article="articles.cameras"></article>
+  </section>
+
+  <!-- ===================== EXTRAS ===================== -->
+  <section id="sec-extras" class="view" aria-labelledby="h-extras">
+    <h1 id="h-extras" data-i18n="extras.title">Extras</h1>
+
+    <div class="panel">
+      <h3 data-i18n="extras.perspTitle">Distancia focal y perspectiva</h3>
+      <div class="control-row">
+        <label for="persp-focal"><span data-i18n="ui.focal">Focal</span><span class="value" id="persp-lbl">50 mm</span></label>
+        <input type="range" id="persp-focal" min="24" max="135" step="1" value="50">
+      </div>
+      <svg id="persp-svg" viewBox="0 0 260 160" style="max-width:340px" aria-label="Diagrama del ángulo de visión"></svg>
+      <div class="context-tip" id="persp-note"></div>
+      <p class="muted" data-i18n="extras.perspQ3">La Leica Q3 monta un 28 mm fijo (crop digital a 35/50/75/90); la Fujifilm X100VI, un 35 mm equivalente: dos maneras clásicas de ver la calle.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h3 data-i18n="extras.dofTitle">Calculadora de profundidad de campo e hiperfocal</h3>
+        <div class="control-row"><label for="dof-sensor" data-i18n="extras.sensor">Sensor</label>
+          <select id="dof-sensor">
+            <option value="ff">Full Frame (CoC 0.030 mm)</option>
+            <option value="apsc">APS-C ×1.5 (CoC 0.020 mm)</option>
+            <option value="mf">Medio formato 44×33 (CoC 0.037 mm)</option>
+            <option value="m43">Micro 4/3 ×2 (CoC 0.015 mm)</option>
+          </select></div>
+        <div class="grid-3">
+          <div class="control-row"><label for="dof-focal" data-i18n="extras.focalMm">Focal (mm)</label>
+            <input type="number" id="dof-focal" value="28" min="8" max="800"></div>
+          <div class="control-row"><label for="dof-aperture" data-i18n="extras.apertureN">Apertura (N)</label>
+            <input type="number" id="dof-aperture" value="8" min="0.95" max="45" step="0.1"></div>
+          <div class="control-row"><label for="dof-dist" data-i18n="extras.distanceM">Distancia (m)</label>
+            <input type="number" id="dof-dist" value="3" min="0.2" max="1000" step="0.1"></div>
+        </div>
+        <div id="dof-out" aria-live="polite"></div>
+      </div>
+
+      <div class="panel">
+        <h3 data-i18n="extras.cropTitle">Formato de sensor y crop factor</h3>
+        <div class="control-row"><label for="crop-sensor" data-i18n="extras.sensor">Sensor</label>
+          <select id="crop-sensor">
+            <option value="apsc">APS-C (×1.5)</option>
+            <option value="m43">Micro 4/3 (×2)</option>
+            <option value="mf">Medio formato 44×33 (×0.79)</option>
+            <option value="ff">Full Frame (×1)</option>
+          </select></div>
+        <div class="grid-3">
+          <div class="control-row"><label for="crop-focal" data-i18n="extras.focalMm">Focal (mm)</label>
+            <input type="number" id="crop-focal" value="35" min="8" max="800"></div>
+          <div class="control-row"><label for="crop-aperture" data-i18n="extras.apertureN">Apertura (N)</label>
+            <input type="number" id="crop-aperture" value="1.8" min="0.95" max="45" step="0.1"></div>
+        </div>
+        <div id="crop-out" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 data-i18n="extras.lightTitle">La luz: dirección y calidad</h3>
+      <div class="grid-2">
+        <div>
+          <svg id="light-svg" viewBox="0 0 260 220" style="max-width:320px;background:var(--bg-elev-2);border-radius:10px" aria-label="Diagrama interactivo de posición de la luz"></svg>
+        </div>
+        <div>
+          <div class="control-row">
+            <label for="light-angle" data-i18n="extras.lightAngle">Ángulo de la luz</label>
+            <input type="range" id="light-angle" min="0" max="360" value="45">
+          </div>
+          <label><input type="checkbox" id="light-soft"> <span data-i18n="extras.lightSoftToggle">Luz suave (difusor / nublado)</span></label>
+          <div class="context-tip" id="light-note"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 data-i18n="extras.showTitle">Showcase de estética — presets JB</h3>
+      <div class="btn-group" id="show-presets">
+        <button class="btn secondary active" data-p="seaside">JB Seaside Teal-Orange</button>
+        <button class="btn secondary" data-p="night">JB Night Chrome</button>
+      </div>
+      <div class="ba-wrap mt-1">
+        <canvas id="show-canvas" aria-label="Antes y después del preset seleccionado"></canvas>
+        <input type="range" id="show-mix" class="ba-slider" min="0" max="100" value="100" aria-label="Intensidad del preset">
+      </div>
+    </div>
+
+    <article class="article" data-i18n-article="articles.extras"></article>
+  </section>
+
+  <!-- ===================== RETOS ===================== -->
+  <section id="sec-retos" class="view" aria-labelledby="h-retos">
+    <h1 id="h-retos" data-i18n="q.title">Retos</h1>
+    <p class="muted" data-i18n="q.intro">Resuelve escenarios reales ajustando el triángulo de exposición, y pon a prueba la teoría.</p>
+
+    <div class="progress-outer" role="progressbar" aria-label="Progreso de retos">
+      <div class="progress-inner" id="progress-inner"></div>
+    </div>
+    <p class="muted" id="progress-label"></p>
+    <div id="badges"></div>
+
+    <h2 data-i18n="q.scenarioTitle">Retos por escenario</h2>
+    <div id="quiz-scenarios"></div>
+
+    <h2 data-i18n="q.theoryTitle">Quiz teórico</h2>
+    <div class="challenge-card" id="quiz-theory"></div>
+  </section>
+
+  <!-- ===================== GLOSARIO ===================== -->
+  <section id="sec-glosario" class="view" aria-labelledby="h-glos">
+    <h1 id="h-glos" data-i18n="nav.glosario">Glosario</h1>
+    <input type="search" id="glossary-search" data-i18n-placeholder="ui.searchGlossary" placeholder="Buscar término…" style="width:100%;max-width:420px" aria-label="Buscar en el glosario">
+    <dl id="glossary-list"></dl>
+  </section>
+
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="site-footer">
+  <p>© 2026 Joshuan J. Barboza — <span data-i18n="ui.footerRole">Fotógrafo Leica</span>. <span data-i18n="ui.footerRights">Todos los derechos reservados.</span></p>
+  <p>
+    <a href="https://orcid.org/0000-0002-2896-1407" rel="author noopener" target="_blank">ORCID</a> ·
+    <!-- Enlaces editables: reemplaza # por tu Instagram / portafolio -->
+    <a href="#" rel="noopener" target="_blank">Instagram</a> ·
+    <a href="#" rel="noopener" target="_blank" data-i18n="ui.portfolio">Portafolio</a>
+  </p>
+</footer>
+
+<!-- Espejos de datos para funcionamiento con file:// (doble clic).
+     En GitHub Pages la app usa fetch() de los .json; estos .js son
+     respaldo generado a partir de los mismos JSON. -->
+<script src="assets/data/i18n.es.js"></script>
+<script src="assets/data/i18n.en.js"></script>
+<script src="assets/data/samples.js"></script>
+<script src="assets/data/composition.js"></script>
+<script src="assets/data/cameras.js"></script>
+<script src="assets/data/glossary.js"></script>
+
+<!-- Módulos de la aplicación -->
+<script src="assets/js/engine.js"></script>
+<script src="assets/js/histogram.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/exposure.js"></script>
+<script src="assets/js/composition.js"></script>
+<script src="assets/js/color.js"></script>
+<script src="assets/js/cameras.js"></script>
+<script src="assets/js/extras.js"></script>
+<script src="assets/js/quiz.js"></script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>
