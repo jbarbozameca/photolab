@@ -1,0 +1,62 @@
+/* ============================================================
+   PhotoLab — themes.css
+   Identidad de marca: Editorial Empiricism (teal-orange)
+   Variables de color y tipografía. Modo oscuro por defecto.
+   © 2026 Joshuan J. Barboza
+   ============================================================ */
+
+:root {
+  /* Paleta base — modo oscuro (por defecto) */
+  --bg: #0e1a1c;               /* fondo principal, neutro oscuro con matiz teal */
+  --bg-elev: #14252a;          /* superficies elevadas (tarjetas, paneles) */
+  --bg-elev-2: #1a3038;        /* superficies aún más elevadas */
+  --border: #23424b;           /* bordes sutiles */
+  --text: #e8ecec;             /* texto principal */
+  --text-dim: #9db4b8;         /* texto secundario */
+  --teal: #1e8a8a;             /* teal profundo — color primario */
+  --teal-bright: #35c4bd;      /* teal brillante para acentos interactivos */
+  --orange: #e8853c;           /* naranja cálido — acento */
+  --orange-bright: #ff9d4d;    /* naranja brillante hover */
+  --danger: #e05252;           /* avisos de recorte / error */
+  --ok: #5bbf6e;               /* estados correctos */
+  --focus-ring: #ff9d4d;       /* anillo de foco visible */
+  --shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+
+  /* Tipografía: serif editorial para titulares, sans limpia para cuerpo */
+  --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Métricas */
+  --radius: 10px;
+  --radius-sm: 6px;
+  --maxw: 1200px;
+  --transition: 180ms ease;
+}
+
+/* Modo claro (activado con data-theme="light" en <html>) */
+[data-theme="light"] {
+  --bg: #f4f1ea;
+  --bg-elev: #ffffff;
+  --bg-elev-2: #eef3f2;
+  --border: #d5ddd9;
+  --text: #1c2b2d;
+  --text-dim: #5a6f72;
+  --teal: #0f6b6b;
+  --teal-bright: #12928c;
+  --orange: #d06a1e;
+  --orange-bright: #b85a14;
+  --danger: #c23838;
+  --ok: #2f8f45;
+  --focus-ring: #d06a1e;
+  --shadow: 0 4px 18px rgba(30, 50, 50, 0.12);
+}
+
+/* Respeto a prefers-reduced-motion: se anulan transiciones/animaciones */
+@media (prefers-reduced-motion: reduce) {
+  :root { --transition: 0ms; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
